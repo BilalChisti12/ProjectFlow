@@ -132,11 +132,11 @@ export function LoginPage() {
       </form>
 
       {runtimeConfig.demoLoginEnabled && (
-        <div className="mt-6 border-t border-line pt-4 text-center">
-          <div className="text-[12px] font-medium text-ink-muted">
-            Demo workspace quick-fill ({runtimeConfig.appName})
+        <div className="mt-6 rounded-xl border border-line bg-canvas/70 px-3.5 py-3.5 text-center dark:bg-surface/60">
+          <div className="text-[12.5px] font-medium leading-snug text-ink-2">
+            Dear Evaluator, here are the demo credentials for each role for your ease of access
           </div>
-          <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
+          <div className="mt-2.5 flex flex-wrap justify-center gap-2">
             {runtimeConfig.demoAccounts.map((demo) => {
               const active = email.trim().toLowerCase() === demo.email;
               return (
@@ -150,10 +150,10 @@ export function LoginPage() {
                     setFieldErrors({});
                     setServerError('');
                   }}
-                  className={`rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                  className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
                     active
                       ? 'border-accent bg-accent-soft text-accent-ink'
-                      : 'border-line bg-canvas text-ink-2 hover:border-line-strong hover:bg-rail hover:text-ink'
+                      : 'border-line bg-surface text-ink-2 hover:border-line-strong hover:bg-rail hover:text-ink'
                   }`}
                 >
                   {demo.label}

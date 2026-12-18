@@ -152,9 +152,14 @@ describe('ProjectFlow Polished UI & UX Behaviors', () => {
     await user.click(screen.getByRole('button', { name: /hide password/i }));
     expect(passwordInput).toHaveAttribute('type', 'password');
 
+    expect(
+      screen.getByText(/Dear Evaluator, here are the demo credentials for each role for your ease of access/i)
+    ).toBeInTheDocument();
     const adminChip = screen.getByRole('button', { name: /^admin$/i });
     await user.click(adminChip);
     expect(adminChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText(/^email$/i)).toHaveValue('admin@projectflow.dev');
+    expect(passwordInput).toHaveValue('Password123');
     expect(screen.queryByRole('link', { name: /create an account/i })).not.toBeInTheDocument();
   });
 

@@ -13,8 +13,7 @@ const defaultDepartments = rawDepts
 
 const isTestMode = import.meta.env.MODE === 'test';
 const demoLoginRequested =
-  (!import.meta.env.PROD && import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true') ||
-  isTestMode;
+  import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true' || isTestMode;
 const demoPassword = demoLoginRequested
   ? (import.meta.env.VITE_DEMO_PASSWORD || '').trim() ||
     (isTestMode ? 'Password123' : '')
