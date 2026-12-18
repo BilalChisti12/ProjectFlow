@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-royal: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: var(--pf-canvas);
+  --color-surface: var(--pf-surface);
+  --color-rail: var(--pf-rail);
+  --color-subtle: var(--pf-subtle);
+  --color-hover: var(--pf-hover);
+  --color-active-nav: var(--pf-active);
+  --color-line: var(--pf-border);
+  --color-line-strong: var(--pf-border-strong);
+  --color-border-hover: var(--pf-border-hover);
+  --color-line-subtle: var(--pf-border-subtle);
+  --color-ink: var(--pf-text);
+  --color-ink-2: var(--pf-text-secondary);
+  --color-ink-muted: var(--pf-text-muted);
+  --color-ink-subtle: var(--pf-text-subtle);
+  --color-accent: var(--pf-accent);
+  --color-accent-btn: var(--pf-accent-btn);
+  --color-accent-btn-hover: var(--pf-accent-btn-hover);
+  --color-accent-btn-active: var(--pf-accent-btn-active);
+  --color-accent-soft: var(--pf-accent-soft);
+  --color-accent-border: var(--pf-accent-border);
+  --color-accent-ink: var(--pf-accent-ink);
+  --color-success-ink: var(--pf-success);
+  --color-progress-ink: var(--pf-progress);
+  --color-review-ink: var(--pf-review);
+  --color-warning-ink: var(--pf-warning);
+  --color-danger-ink: var(--pf-danger);
+  --color-danger-btn: var(--pf-danger-btn);
+}
+
+:root {
+  color-scheme: light;
+  --pf-canvas: #FCFBF9;
+  --pf-surface: #FFFFFF;
+  --pf-rail: #F4F3EF;
+  --pf-subtle: #F7F6F2;
+  --pf-hover: #ECEAE3;
+  --pf-active: #EAE7DF;
+  --pf-border: #DDDAD0;
+  --pf-border-strong: #8D897E;
+  --pf-border-hover: #6E6A60;
+  --pf-border-subtle: #EDEAE1;
+  --pf-text: #181816;
+  --pf-text-secondary: #52504A;
+  --pf-text-muted: #68655E;
+  --pf-text-subtle: #636059;
+  --pf-accent: #1E40AF;
+  --pf-accent-btn: #1E40AF;
+  --pf-accent-btn-hover: #1E3A8A;
+  --pf-accent-btn-active: #172554;
+  --pf-accent-soft: #EEF2FB;
+  --pf-accent-border: #C7D2EC;
+  --pf-accent-ink: #1E3A8A;
+  --pf-success: #15803D;
+  --pf-progress: #1D4ED8;
+  --pf-review: #6D28D9;
+  --pf-warning: #B45309;
+  --pf-danger: #B91C1C;
+  --pf-danger-btn: #B91C1C;
+  --pf-scrollbar: #B9B4A6;
+  --pf-scrollbar-hover: #8D897E;
+}
+
+html.dark {
+  color-scheme: dark;
+  --pf-canvas: #121210;
+  --pf-surface: #1B1A17;
+  --pf-rail: #161512;
+  --pf-subtle: #21201C;
+  --pf-hover: #292722;
+  --pf-active: #302D27;
+  --pf-border: #33302A;
+  --pf-border-strong: #736E63;
+  --pf-border-hover: #8F897B;
+  --pf-border-subtle: #26241F;
+  --pf-text: #F2F0EA;
+  --pf-text-secondary: #C6C3B8;
+  --pf-text-muted: #9D998D;
+  --pf-text-subtle: #A5A196;
+  --pf-accent: #7B9DF8;
+  --pf-accent-btn: #2554D4;
+  --pf-accent-btn-hover: #1D46B8;
+  --pf-accent-btn-active: #183A9A;
+  --pf-accent-soft: #1C2642;
+  --pf-accent-border: #2F4275;
+  --pf-accent-ink: #A8C1FA;
+  --pf-success: #4ADE80;
+  --pf-progress: #60A5FA;
+  --pf-review: #A78BFA;
+  --pf-warning: #FBBF24;
+  --pf-danger: #F87171;
+  --pf-danger-btn: #DC2626;
+  --pf-scrollbar: #524E44;
+  --pf-scrollbar-hover: #736E63;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--pf-canvas);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--pf-canvas);
+    color: var(--pf-text);
+    caret-color: var(--pf-accent);
+    margin: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pf-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reserved strictly for task keys, URL slugs, and one-time credentials */
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Discreet warm stone scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pf-scrollbar) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--pf-scrollbar);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--pf-scrollbar-hover);
+}
+
+/* Calm state transitions for overlays and notifications */
+@keyframes pf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pf-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pf-drawer-enter {
+  from {
+    opacity: 0.5;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pf-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pf-fade-in {
+  animation: pf-fade-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pf-modal-enter {
+  animation: pf-modal-enter 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pf-drawer-enter {
+  animation: pf-drawer-enter 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pf-toast-enter {
+  animation: pf-toast-enter 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pf-fade-in,
+  .pf-modal-enter,
+  .pf-drawer-enter,
+  .pf-toast-enter,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #FFFFFF !important;
+    color: #181816 !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+}

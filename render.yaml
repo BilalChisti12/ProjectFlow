@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: projectflow-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: ProjectFlow
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "2"
+      - key: CROSS_ORIGIN_COOKIES
+        value: "false"
+      - key: MONGO_MAX_POOL_SIZE
+        value: "20"
+      - key: STORAGE_DRIVER
+        value: gridfs
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: CORS_ORIGIN_PATTERNS
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: ENABLE_INITIAL_SETUP
+        value: "true"
+      - key: SETUP_TOKEN
+        generateValue: true
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
