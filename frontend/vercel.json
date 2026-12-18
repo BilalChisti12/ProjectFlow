@@ -28,15 +28,15 @@
   "rewrites": [
     {
       "source": "/api/auth/:path*",
-      "destination": "https://projectflow-api.onrender.com/api/auth/:path*"
+      "destination": "https://projectflow-api-8jua.onrender.com/api/auth/:path*"
     },
     {
       "source": "/api/workspaces/:path*",
-      "destination": "https://projectflow-api.onrender.com/api/workspaces/:path*"
+      "destination": "https://projectflow-api-8jua.onrender.com/api/workspaces/:path*"
     },
     {
       "source": "/api/health",
-      "destination": "https://projectflow-api.onrender.com/api/health"
+      "destination": "https://projectflow-api-8jua.onrender.com/api/health"
     },
     {
       "source": "/((?!api/).*)",
