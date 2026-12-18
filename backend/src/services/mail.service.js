@@ -3,8 +3,12 @@ import { logger } from '../config/logger.js';
 
 let cachedTransporter = null;
 
-export function isSmtpConfigured() {
-  return Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+export function isMailWebhookConfigured(config = env) {
+  return Boolean(config.MAIL_WEBHOOK_SECRET && config.MAIL_WEBHOOK_URL);
+}
+
+export function isSmtpConfigured(config = env) {
+  return Boolean(config.SMTP_HOST && config.SMTP_USER && config.SMTP_PASS);
 }
 
 function escapeHtml(value = '') {
@@ -16,46 +20,97 @@ function escapeHtml(value = '') {
     .replaceAll("'", '&#39;');
 }
 
-async function getTransporter() {
+async function getTransporter(config = env) {
   if (cachedTransporter) return cachedTransporter;
   const { default: nodemailer } = await import('nodemailer');
   cachedTransporter = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: env.SMTP_PORT,
-    secure: env.SMTP_SECURE || env.SMTP_PORT === 465,
+    host: config.SMTP_HOST,
+    port: config.SMTP_PORT,
+    secure: config.SMTP_SECURE || config.SMTP_PORT === 465,
     auth: {
-      user: env.SMTP_USER,
-      pass: env.SMTP_PASS,
+      user: config.SMTP_USER,
+      pass: config.SMTP_PASS,
     },
-    connectionTimeout: env.SMTP_TIMEOUT_MS,
-    greetingTimeout: env.SMTP_TIMEOUT_MS,
-    socketTimeout: env.SMTP_SOCKET_TIMEOUT_MS,
+    connectionTimeout: config.SMTP_TIMEOUT_MS,
+    greetingTimeout: config.SMTP_TIMEOUT_MS,
+    socketTimeout: config.SMTP_SOCKET_TIMEOUT_MS,
   });
   return cachedTransporter;
 }
 
-export async function sendPasswordResetEmail({ email, name, resetUrl }) {
-  if (!isSmtpConfigured()) {
-    logger.warn('SMTP not configured; skipping password reset email dispatch', {
-      emailDomain: email.includes('@') ? email.split('@')[1] : 'unknown',
-    });
-    return { delivered: false };
+async function dispatchViaWebhook({ email, name, resetUrl }, { fetchFn, config }) {
+  if (config.isTest && !fetchFn) {
+    return { delivered: false, mode: 'test-skipped' };
   }
 
-  const transporter = await getTransporter();
+  const requester = fetchFn || globalThis.fetch;
+  const fetchOptions = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Mail-Secret': config.MAIL_WEBHOOK_SECRET,
+    },
+    body: JSON.stringify({
+      to: email,
+      name: name || '',
+      resetUrl,
+      ttlMinutes: config.PASSWORD_RESET_TTL_MINUTES,
+    }),
+  };
+
+  if (typeof AbortSignal?.timeout === 'function') {
+    fetchOptions.signal = AbortSignal.timeout(config.MAIL_WEBHOOK_TIMEOUT_MS || 15000);
+  }
+
+  const response = await requester(config.MAIL_WEBHOOK_URL, fetchOptions);
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok || data?.mode === 'error') {
+    const reason =
+      data?.reason || data?.error?.message || `Mail webhook responded with HTTP ${response.status}`;
+    throw new Error(reason);
+  }
+
+  if (data?.sent === false) {
+    logger.warn('Mail webhook accepted request without sending email', {
+      mode: data?.mode || 'preview',
+      reason: data?.reason || '',
+    });
+    return { delivered: false, mode: data?.mode || 'preview' };
+  }
+
+  return { delivered: true, mode: 'webhook' };
+}
+
+export async function sendPasswordResetEmail(
+  { email, name, resetUrl },
+  { fetchFn, config = env } = {}
+) {
+  if (isMailWebhookConfigured(config)) {
+    return dispatchViaWebhook({ email, name, resetUrl }, { fetchFn, config });
+  }
+
+  if (!isSmtpConfigured(config)) {
+    logger.warn('Mail relay and SMTP not configured; skipping password reset email dispatch', {
+      emailDomain: email.includes('@') ? email.split('@')[1] : 'unknown',
+    });
+    return { delivered: false, mode: 'unconfigured' };
+  }
+
+  const transporter = await getTransporter(config);
   const safeName = escapeHtml(name || 'there');
   const safeUrl = escapeHtml(resetUrl);
-  const safeAppName = escapeHtml(env.APP_NAME);
-  const ttlMinutes = env.PASSWORD_RESET_TTL_MINUTES;
+  const safeAppName = escapeHtml(config.APP_NAME);
+  const ttlMinutes = config.PASSWORD_RESET_TTL_MINUTES;
 
   await transporter.sendMail({
-    from: env.SMTP_FROM,
+    from: config.SMTP_FROM,
     to: email,
-    subject: `Reset your ${env.APP_NAME} password`,
+    subject: `Reset your ${config.APP_NAME} password`,
     text: [
       `Hi ${name || 'there'},`,
       '',
-      `A password reset was requested for your ${env.APP_NAME} account.`,
+      `A password reset was requested for your ${config.APP_NAME} account.`,
       `Use this link within ${ttlMinutes} minutes to choose a new password: ${resetUrl}`,
       '',
       'If you did not request this, you can safely ignore this message.',
@@ -79,5 +134,5 @@ export async function sendPasswordResetEmail({ email, name, resetUrl }) {
     `,
   });
 
-  return { delivered: true };
+  return { delivered: true, mode: 'smtp' };
 }

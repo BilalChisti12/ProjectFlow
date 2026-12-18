@@ -1,18 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import nodemailer from 'nodemailer';
 import { z } from 'zod';
+import {
+  defaultCreateTransport,
+  escapeHtml,
+  getHeader,
+  readJsonBody,
+  resolveAppOrigin,
+  resolveMaxBodyBytes,
+  resolveSmtpFrom,
+  sendJson,
+} from './mailerCommon.js';
 
 const ROLE_LABELS = {
   ADMIN: 'Administrator',
   EMPLOYEE: 'Employee',
 };
-
-function resolveMaxBodyBytes(envObj) {
-  const parsed = Number(envObj?.MAIL_MAX_BODY_BYTES);
-  return Number.isFinite(parsed) && parsed >= 1024 ? parsed : 32 * 1024;
-}
 
 const payloadSchema = z.object({
   workspaceId: z.string().trim().min(1, 'workspaceId is required'),
@@ -51,61 +55,6 @@ function resolveVercelBackendOrigin() {
   return cachedVercelApiOrigin;
 }
 
-function getHeader(req, name) {
-  const val = req?.headers?.[name.toLowerCase()];
-  if (Array.isArray(val)) return val.join(', ');
-  return typeof val === 'string' ? val : '';
-}
-
-function sendJson(res, status, data, extraHeaders = {}) {
-  for (const [key, value] of Object.entries(extraHeaders)) {
-    res.setHeader(key, value);
-  }
-  if (typeof res.status === 'function' && typeof res.json === 'function') {
-    return res.status(status).json(data);
-  }
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.end(JSON.stringify(data));
-  return undefined;
-}
-
-async function readJsonBody(req, maxBytes = 32 * 1024) {
-  if (req.body !== undefined && req.body !== null) {
-    if (typeof req.body === 'string') {
-      return req.body.trim() ? JSON.parse(req.body) : {};
-    }
-    if (typeof req.body === 'object') {
-      return req.body;
-    }
-  }
-
-  const chunks = [];
-  let totalBytes = 0;
-  for await (const chunk of req) {
-    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    totalBytes += buf.length;
-    if (totalBytes > maxBytes) {
-      const err = new Error('Payload too large');
-      err.status = 413;
-      throw err;
-    }
-    chunks.push(buf);
-  }
-
-  const raw = Buffer.concat(chunks).toString('utf8').trim();
-  return raw ? JSON.parse(raw) : {};
-}
-
-function escapeHtml(value = '') {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 function isSameHostOrigin(urlValue, requestHost) {
   if (!urlValue || !requestHost) return true;
   try {
@@ -129,24 +78,6 @@ function resolveBackendOrigin(envObj) {
   }
   const backendPort = Number(envObj.BACKEND_PORT) || 4000;
   return `http://127.0.0.1:${backendPort}`;
-}
-
-function resolveAppOrigin(req, envObj) {
-  const configured = (envObj.APP_URL || '').trim();
-  if (configured) {
-    return configured.replace(/\/$/, '');
-  }
-  const origin = getHeader(req, 'origin').trim();
-  if (origin) {
-    return origin.replace(/\/$/, '');
-  }
-  const host = (getHeader(req, 'x-forwarded-host') || getHeader(req, 'host')).trim();
-  if (host) {
-    const proto = (getHeader(req, 'x-forwarded-proto') || 'https').split(',')[0].trim();
-    return `${proto}://${host}`;
-  }
-  const devPort = Number(envObj.VITE_DEV_PORT) || 5173;
-  return `http://localhost:${devPort}`;
 }
 
 function buildCredentialsEmail({
@@ -204,41 +135,6 @@ function buildCredentialsEmail({
   `.trim();
 
   return { subject, text, html };
-}
-
-function defaultCreateTransport(envObj) {
-  const smtpHost = (envObj.SMTP_HOST || '').trim();
-  if (!smtpHost) {
-    return {
-      smtpConfigured: false,
-      transporter: nodemailer.createTransport({ jsonTransport: true }),
-    };
-  }
-
-  const parsedPort = Number(envObj.SMTP_PORT || 587);
-  const connTimeout = Number(envObj.SMTP_CONNECTION_TIMEOUT_MS) || 5000;
-  const greetTimeout = Number(envObj.SMTP_GREETING_TIMEOUT_MS) || 5000;
-  const sockTimeout = Number(envObj.SMTP_SOCKET_TIMEOUT_MS) || 7000;
-  const config = {
-    host: smtpHost,
-    port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 587,
-    secure: String(envObj.SMTP_SECURE || 'false').toLowerCase() === 'true',
-    connectionTimeout: connTimeout,
-    greetingTimeout: greetTimeout,
-    socketTimeout: sockTimeout,
-  };
-
-  if (envObj.SMTP_USER && envObj.SMTP_PASS) {
-    config.auth = {
-      user: envObj.SMTP_USER,
-      pass: envObj.SMTP_PASS,
-    };
-  }
-
-  return {
-    smtpConfigured: true,
-    transporter: nodemailer.createTransport(config),
-  };
 }
 
 async function defaultVerifyAdmin({ cookie, workspaceId, envObj, fetchFn }) {
@@ -420,7 +316,7 @@ export function createSendCredentialsHandler({
     });
 
     const mailOptions = {
-      from: (envObj.SMTP_FROM || '').trim() || `${appName} <no-reply@projectflow.local>`,
+      from: resolveSmtpFrom(envObj, appName),
       to: parsed.data.to,
       subject,
       text,

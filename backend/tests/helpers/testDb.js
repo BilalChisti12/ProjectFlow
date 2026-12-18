@@ -10,7 +10,9 @@ import { hashPassword } from '../../src/utils/password.js';
 
 export async function connectTestDB() {
   await connectDB(env.MONGO_URI_TEST || env.MONGO_URI);
-  await Workspace.syncIndexes();
+  await Promise.all(
+    Object.values(mongoose.models).map((model) => model.syncIndexes())
+  );
 }
 
 export async function clearTestDB() {

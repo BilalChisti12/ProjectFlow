@@ -107,7 +107,12 @@ const envSchema = z.object({
     .trim()
     .default('Engineering,Product,QA,Design'),
 
-  // SMTP Email Configuration
+  // HTTPS Mail Webhook Relay (e.g., Render -> Vercel /api/send-reset-email)
+  MAIL_WEBHOOK_URL: z.string().trim().optional().default(''),
+  MAIL_WEBHOOK_SECRET: z.string().trim().optional().default(''),
+  MAIL_WEBHOOK_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
+
+  // SMTP Email Configuration (Optional direct fallback when not relaying via Vercel)
   SMTP_HOST: z.string().trim().optional().default(''),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: booleanString,
@@ -212,10 +217,17 @@ export function isOriginAllowed(origin) {
   return corsOriginPatterns.some((regex) => regex.test(normalized));
 }
 
+const resolvedMailWebhookUrl =
+  parsed.data.MAIL_WEBHOOK_URL ||
+  (parsed.data.MAIL_WEBHOOK_SECRET && resolvedAppUrl
+    ? `${resolvedAppUrl.replace(/\/$/, '')}/api/send-reset-email`
+    : '');
+
 export const env = {
   ...parsed.data,
   CORS_ORIGIN: resolvedCorsOriginRaw,
   APP_URL: resolvedAppUrl,
+  MAIL_WEBHOOK_URL: resolvedMailWebhookUrl,
   TRUST_PROXY: trustProxy,
   STORAGE_DRIVER: resolvedStorageDriver,
   hasS3Config,

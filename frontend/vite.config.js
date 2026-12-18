@@ -13,6 +13,7 @@ function localMailApiPlugin(env) {
         'APP_URL',
         'API_VERIFY_TIMEOUT_MS',
         'MAIL_MAX_BODY_BYTES',
+        'MAIL_WEBHOOK_SECRET',
         'SMTP_HOST',
         'SMTP_PORT',
         'SMTP_SECURE',
@@ -31,6 +32,15 @@ function localMailApiPlugin(env) {
       server.middlewares.use('/api/send-credentials', async (req, res, next) => {
         try {
           const { default: handler } = await import('./api/send-credentials.js');
+          await handler(req, res);
+        } catch (err) {
+          next(err);
+        }
+      });
+
+      server.middlewares.use('/api/send-reset-email', async (req, res, next) => {
+        try {
+          const { default: handler } = await import('./api/send-reset-email.js');
           await handler(req, res);
         } catch (err) {
           next(err);

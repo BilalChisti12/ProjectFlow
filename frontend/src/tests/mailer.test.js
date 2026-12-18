@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { createSendCredentialsHandler } from '../../api/_lib/credentialsMailer.js';
+import { createSendResetEmailHandler } from '../../api/_lib/resetMailer.js';
 
 function createMockRes() {
   const res = {
@@ -184,6 +185,124 @@ describe('Vercel Serverless /api/send-credentials Handler', () => {
       sent: false,
       mode: 'error',
       reason: 'ECONNREFUSED smtp.example.com:587',
+      messageId: null,
+    });
+  });
+});
+
+describe('Vercel Serverless /api/send-reset-email Handler', () => {
+  const baseEnv = {
+    APP_NAME: 'ProjectFlow',
+    APP_URL: 'https://projectflow.vercel.app',
+    MAIL_WEBHOOK_SECRET: 'super-secret-webhook-key',
+    SMTP_HOST: 'smtp.example.com',
+    SMTP_FROM: 'ProjectFlow <noreply@projectflow.dev>',
+  };
+
+  function createResetReq({ method = 'POST', headers = {}, body = {} } = {}) {
+    return {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        'x-mail-secret': 'super-secret-webhook-key',
+        ...headers,
+      },
+      body: {
+        to: 'user@projectflow.dev',
+        name: 'Bilal <Lead>',
+        resetUrl: 'https://projectflow.vercel.app/reset-password?token=abc123',
+        ttlMinutes: 30,
+        ...body,
+      },
+    };
+  }
+
+  it('rejects non-POST methods, missing webhook config, invalid secrets, and mismatched origins', async () => {
+    const disabledHandler = createSendResetEmailHandler({ env: {} });
+    const disabledRes = createMockRes();
+    await disabledHandler(createResetReq(), disabledRes);
+    expect(disabledRes.statusCode).toBe(503);
+    expect(disabledRes.body.error.code).toBe('MAIL_WEBHOOK_DISABLED');
+
+    const handler = createSendResetEmailHandler({ env: baseEnv });
+
+    const getRes = createMockRes();
+    await handler(createResetReq({ method: 'GET' }), getRes);
+    expect(getRes.statusCode).toBe(405);
+
+    const badSecretRes = createMockRes();
+    await handler(createResetReq({ headers: { 'x-mail-secret': 'wrong-secret' } }), badSecretRes);
+    expect(badSecretRes.statusCode).toBe(401);
+
+    const badUrlOriginRes = createMockRes();
+    await handler(
+      createResetReq({ body: { resetUrl: 'https://evil.example/reset-password?token=abc' } }),
+      badUrlOriginRes
+    );
+    expect(badUrlOriginRes.statusCode).toBe(400);
+    expect(badUrlOriginRes.body.error.code).toBe('INVALID_RESET_URL');
+  });
+
+  it('delivers password reset emails via nodemailer when authenticated with X-Mail-Secret', async () => {
+    const sendMail = vi.fn(async () => ({ messageId: '<reset123@smtp.test>' }));
+    const handler = createSendResetEmailHandler({
+      env: baseEnv,
+      createTransport: () => ({
+        smtpConfigured: true,
+        transporter: { sendMail },
+      }),
+    });
+
+    const res = createMockRes();
+    await handler(createResetReq(), res);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({
+      sent: true,
+      mode: 'smtp',
+      reason: '',
+      messageId: '<reset123@smtp.test>',
+    });
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    const mailArgs = sendMail.mock.calls[0][0];
+    expect(mailArgs.from).toBe('ProjectFlow <noreply@projectflow.dev>');
+    expect(mailArgs.to).toBe('user@projectflow.dev');
+    expect(mailArgs.subject).toBe('Reset your ProjectFlow password');
+    expect(mailArgs.text).toContain('https://projectflow.vercel.app/reset-password?token=abc123');
+    expect(mailArgs.html).toContain('Bilal &lt;Lead&gt;');
+  });
+
+  it('returns preview mode when SMTP is unconfigured and 502 error on transport failure', async () => {
+    const previewHandler = createSendResetEmailHandler({
+      env: {
+        APP_URL: 'https://projectflow.vercel.app',
+        MAIL_WEBHOOK_SECRET: 'super-secret-webhook-key',
+      },
+    });
+    const previewRes = createMockRes();
+    await previewHandler(createResetReq(), previewRes);
+    expect(previewRes.statusCode).toBe(200);
+    expect(previewRes.body.sent).toBe(false);
+    expect(previewRes.body.mode).toBe('preview');
+
+    const failHandler = createSendResetEmailHandler({
+      env: baseEnv,
+      createTransport: () => ({
+        smtpConfigured: true,
+        transporter: {
+          sendMail: vi.fn(async () => {
+            throw new Error('535 Authentication failed');
+          }),
+        },
+      }),
+    });
+    const failRes = createMockRes();
+    await failHandler(createResetReq(), failRes);
+    expect(failRes.statusCode).toBe(502);
+    expect(failRes.body).toEqual({
+      sent: false,
+      mode: 'error',
+      reason: '535 Authentication failed',
       messageId: null,
     });
   });
