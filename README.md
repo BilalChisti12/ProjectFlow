@@ -36,34 +36,34 @@ Four distinct portals—each with its own dashboard, sidebar, and API scope:
 
 ## Screenshots & Demo
 
-Replace the placeholder PNGs inside `docs/screenshots/` using the same filenames and push to GitHub — the images below update automatically.
+Animated walkthrough GIFs and mobile capture are stored in `docs/screenshots/`.
 
 ### Login & Theme
-![Login](docs/screenshots/01-login.png)
+![Login](docs/screenshots/01-login.gif.gif)
 
 ### Admin Dashboard
-![Admin Dashboard](docs/screenshots/02-admin-dashboard.png)
+![Admin Dashboard](docs/screenshots/02-admin-dashboard.gif.gif)
 
 ### Kanban Board
-![Kanban Board](docs/screenshots/03-kanban-board.png)
+![Kanban Board](docs/screenshots/03-kanban-board.gif.gif)
 
 ### Task Drawer
-![Task Drawer](docs/screenshots/04-task-drawer.png)
+![Task Drawer](docs/screenshots/04-task-drawer.gif.gif)
 
 ### One-Time Credentials Modal
-![Credentials Modal](docs/screenshots/05-credentials-modal.png)
+![Credentials Modal](docs/screenshots/05-credentials-modal.gif.gif)
 
 ### Team Lead Review Queue
-![Review Queue](docs/screenshots/06-review-queue.png)
+![Review Queue](docs/screenshots/06-review-queue.gif.gif)
 
 ### Reports & Analytics
-![Reports](docs/screenshots/07-reports.png)
+![Reports](docs/screenshots/07-reports.gif)
 
 ### Member Dashboard (Dark Mode)
-![Member Dark Mode](docs/screenshots/08-member-dark.png)
+![Member Dark Mode](docs/screenshots/08-member-dark.gif)
 
 ### Mobile View
-<img src="docs/screenshots/09-mobile.png" alt="Mobile View" width="320" />
+<img src="docs/screenshots/09-mobile.jpg.jpeg" alt="Mobile View" width="320" />
 
 ---
 
