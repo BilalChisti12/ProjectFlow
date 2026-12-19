@@ -263,7 +263,7 @@ Run the checks with `npm run lint && npm test` in each folder.
 
 ## AI development with Code0
 
-I used **Code0 by Frigga** for self-contained features, not for the whole codebase. I gave it tight scopes tied to our security and tenancy rules, read every diff, and checked the result with ESLint and Vitest before keeping anything.
+I used **Code0 by Frigga** for self-contained features. I gave it tight scopes tied to our security and tenancy rules, read every diff, and checked the result with ESLint and Vitest before keeping anything.
 
 **Where it helped:**
 
