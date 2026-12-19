@@ -1,42 +1,27 @@
 # ProjectFlow
 
-A multi-tenant project management app built on the MERN stack.
+A multi-tenant project management app where the **backend** decides who can do what, not the UI.
 
-Most Kanban demos let anyone drag any card anywhere. Real teams don't work like that. ProjectFlow splits work across four roles—**Admin, Project Manager, Team Lead, and Team Member**—with strict backend permissions, private-task isolation, a real review gate, and an immutable audit log.
+Most Kanban demos let anyone drag any card anywhere. ProjectFlow doesn't. It has four role portals, a real review gate before work is marked done, private tasks, and an audit log. Built end to end on the MERN stack.
 
-- **Live App:** `https://projectflow-nine-tau.vercel.app`
-<!-- - **Demo Video:** `[ADD_VIDEO_LINK]` -->
-<!-- - **Setup & Deploy Guide:** [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) -->
-
----
-
-## What It Does
-
-Four distinct portals—each with its own dashboard, sidebar, and API scope:
-
-| Role | Scope | Core Actions |
-| :--- | :--- | :--- |
-| **Admin** | Entire workspace | Org overview, employee directory, teams & projects setup, staffing, settings, audit logs, full reports |
-| **Project Manager** | Assigned projects | Milestones, major tasks, dependencies, announcements, resource requests, project reports |
-| **Team Lead** | Assigned teams | Break work into subtasks, assign team tasks, approve or reject reviews, decide deadline extensions |
-| **Team Member** | Own tasks only | Kanban & list updates, progress tracking, comments, file uploads, blocker reports, personal schedule |
-
-**Key workflows:**
-
-- **7-stage task flow** — Backlog, To Do, In Progress, In Review, Changes Requested, Completed, and Blocked.
-- **Real review gate** — Members can't mark work Completed; they submit to review for Team Lead or PM sign-off.
-- **Dependencies & subtasks** — Blocked tasks can't start early, circular dependency chains are rejected, and keys auto-increment atomically (PF-1, PF-2…).
-- **Kanban built for real use** — Drag-and-drop plus keyboard support, dropdown status fallback, optimistic updates with rollback, column jump strip, and mobile view.
-- **Closed enterprise onboarding** — No public signup. One-time locked setup creates the first Admin; Admins add employees and email temporary passwords that must be changed on first sign-in.
-- **Password reset over HTTPS** — Expiring hashed reset links relayed through Vercel so email works even when Render Free blocks SMTP ports.
-- **Multi-tenant workspace switching** — Employees switch between assigned workspaces cleanly with zero data bleed.
-- **Shared tools** — Milestones, scoped announcements, resource requests, deadline notifications, CSV/PDF reports, activity history, and dark mode.
+**Live app:** https://projectflow-nine-tau.vercel.app
+**Demo video:** `[ADD_VIDEO_LINK]`
 
 ---
 
-## Screenshots & Demo
+## At a glance
 
-Animated walkthrough GIFs and mobile capture are stored in `docs/screenshots/`.
+| | |
+| :--- | :--- |
+| Roles | Admin, Project Manager, Team Lead, Team Member |
+| API | 74 REST endpoints, 14 routers |
+| Data | 13 MongoDB models, 42 indexes |
+| Access control | 29 permissions, 37 audited actions |
+| Tests | 56 automated tests across 13 suites |
+
+---
+
+## Screenshots
 
 ### Login & Theme
 ![Login](docs/screenshots/01-login.gif.gif)
@@ -67,45 +52,143 @@ Animated walkthrough GIFs and mobile capture are stored in `docs/screenshots/`.
 
 ---
 
-## Tech Stack
+## The four portals
 
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router v7, TanStack Query v5, dnd-kit, Lucide Icons, Zod
-- **Backend:** Node.js 22, Express, MongoDB, Mongoose, Multer, JWT, Zod, Helmet, CORS, Compression
-- **Infrastructure:** Vercel (SPA, API proxy, serverless mailers), Render (API), MongoDB Atlas (database + GridFS)
-- **Optional Upgrades:** Redis (shared cache & rate limiting), AWS S3 or Cloudflare R2 (presigned file storage)
-- **Email:** Nodemailer via Vercel serverless functions
-- **Quality:** Vitest, Supertest, React Testing Library, ESLint
+Same app, four different experiences. The sidebar, dashboard and API access all change with the role.
+
+**Admin** runs the whole workspace.
+- Executive dashboard with project health, workforce split and a 7-stage task bar.
+- Employee directory. Adding someone generates a temporary password and emails it.
+- Teams, projects, staffing, audit logs and workspace settings.
+- Can create new workspaces and delete one (only after typing its exact slug).
+
+**Project Manager** owns delivery on assigned projects.
+- Milestones, major tasks, dependencies and project announcements.
+- Team workload view. Anyone with 5 or more open tasks gets a High Load badge.
+- Reports on projects, teams, overdue work and milestones.
+
+**Team Lead** turns PM work into team work.
+- Can't create root tasks. Only subtasks under an existing task.
+- Review queue: approve a task, or send it back with feedback.
+- Approves or declines deadline extension requests.
+
+**Team Member** sees only their own work.
+- Kanban and list views, comments, file uploads, blocker reports.
+- Can't mark anything Completed. They submit for review.
+- Can't see other people's private tasks, even with a guessed ID.
 
 ---
 
-## Requirements Implemented
+## Try it
+
+Seed the demo data (see setup below) and use the quick-fill buttons on the login page.
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | admin@projectflow.dev | Password123 |
+| Project Manager | pm@projectflow.dev | Password123 |
+| Team Lead | lead@projectflow.dev | Password123 |
+| Member (Dev) | dev@projectflow.dev | Password123 |
+| Member (QA) | qa@projectflow.dev | Password123 |
+
+**Three quick things worth testing:**
+1. As Arjun (Dev), try moving `PF-6` to In Progress. It depends on `PF-2`, so the backend refuses and the board rolls back.
+2. As Rohan (Team Lead), approve `PF-2`. `PF-6` unlocks automatically.
+3. As Arjun, open the status dropdown on any task. "Completed" isn't there. Calling the API directly gets a `403`.
+
+---
+
+## Features
+
+**Tasks and board**
+- 7 stages: Backlog, To Do, In Progress, In Review, Changes Requested, Completed, Blocked.
+- Drag and drop with keyboard support, plus a dropdown fallback on every card.
+- Optimistic updates that roll back when the server says no.
+- Subtasks, dependencies, and circular dependency detection.
+- Task keys (PF-1, PF-2...) that stay unique under concurrent requests.
+- Blocker escalation and deadline extension requests.
+
+**Review and collaboration**
+- Review gate with mandatory feedback on rejection.
+- One-level threaded comments with inline editing.
+- File attachments on tasks and projects.
+- Milestones, scoped announcements, resource requests.
+- Notifications with personal preferences and deadline alerts.
+
+**Admin and governance**
+- Closed onboarding. No public signup.
+- Forced password change on first login.
+- Workspace-scoped deactivation and last-admin protection.
+- Append-only audit log.
+
+**Reports and polish**
+- Five report tabs with CSV export and print to PDF.
+- Timezone-correct "Due Today" and "Overdue".
+- Light and dark theme with no flash on load.
+- Mobile layout and keyboard shortcuts.
+
+---
+
+## Tech stack
+
+| Layer | Tools |
+| :--- | :--- |
+| Frontend | React 19, Vite, Tailwind CSS v4, React Router v7, TanStack Query v5, dnd-kit, Zod |
+| Backend | Node.js 22, Express, MongoDB, Mongoose, JWT, Multer, Zod, Helmet |
+| Hosting | Vercel (SPA, API proxy, mail functions), Render (API), MongoDB Atlas (data and GridFS) |
+| Email | Nodemailer inside Vercel serverless functions |
+| Optional | Redis for cache and rate limits, S3 or Cloudflare R2 for file storage |
+| Testing | Vitest, Supertest, React Testing Library, ESLint |
+
+---
+
+## Requirements implemented
 
 ### Functional
 
-- Closed authentication with login, logout, profile updates, password rotation, and forced first-login password change.
-- One-time initial Admin bootstrap locked permanently after the first user is created.
-- Forgot and reset password workflow with expiring single-use links.
-- Multi-tenant workspaces: create, rename, slug updates, governance settings, employee switching, and safe deletion with exact-slug confirmation.
-- Employee directory with auto-generated temporary passwords, email delivery, workspace-scoped deactivation, profile drawer, and last-admin protection.
-- Teams, projects, immutable project keys, mutually exclusive Lead/Member staffing, archive locks, and auto-calculated project health.
-- 7-stage Kanban and List views, task drawer with dirty-form guard, subtasks, dependency enforcement, blocker escalations, and deadline extensions.
-- Milestones, 1-level threaded comments, task and project file attachments, scoped announcements, and resource requests.
-- In-app notifications with user preferences, upcoming and overdue deadline alerts, and a daily cron trigger.
-- Role-specific dashboards, timezone-accurate schedules, 5-tab reports with print/CSV export, and Admin audit logs.
+- Login, logout, profile editing, password change and forced first-login change.
+- One-time first Admin setup that locks itself after the first user exists.
+- Forgot and reset password with expiring single-use links.
+- Multiple workspaces with create, rename, slug change, switching and safe delete.
+- Employee directory with generated temporary passwords and email delivery.
+- Teams, projects with immutable keys, and staffing where Lead and Member roles can't overlap.
+- Kanban and list views with the 7-stage flow, subtasks, dependencies and review gate.
+- Milestones, comments, attachments, announcements and resource requests.
+- In-app notifications with preferences and deadline alerts.
+- Role-specific dashboards, schedules, reports (print and CSV) and Admin audit logs.
 
-### Non-Functional
+### Non-functional
 
-- **Security:** Scrypt password hashing with automatic upgrade from legacy bcrypt, constant-time secret checks, and dummy verification to prevent login timing leaks.
-- **Session safety:** Signed JWTs stored strictly in HttpOnly cookies (nothing sensitive in localStorage) with instant server-side revocation via token versioning.
-- **Web hardening:** Security headers, strict CORS allowlists with preview pattern support, layered CSRF protection, strict JSON checks, body size limits, ReDoS-safe search, and mass-assignment stripping via Zod.
-- **Output safety:** Generic anti-enumeration password resets, origin checks on reset and redirect URLs, HTML-escaped emails, and formula-injection protection on CSV exports.
-- **Rate limiting:** Stricter limits on auth endpoints plus per-IP and per-user API quotas, ready for Redis across multiple instances.
-- **Tenant & file isolation:** Every record is locked to its workspace, private tasks stay hidden from other Members, and uploads pass extension, MIME, and binary magic-byte inspection with a 5 MB file limit and 250 MB workspace quota.
-- **Performance:** Optional Redis caching with bounded in-memory fallback, single-query dashboard and report aggregations, lean reads, streaming cleanup jobs, 42 explicit MongoDB indexes, auto-expiring log/notification TTLs, compression, lazy-loaded routes, and vendor chunk splitting.
-- **Reliability:** Fail-fast environment validation, listen-first health check with automatic database reconnect backoff, MongoDB transactions on replica sets with local fallback, request timeouts, tuned keep-alive timeouts, and graceful shutdown.
-- **Observability & errors:** Correlation request IDs, latency timing, structured production JSON logs without query strings, normalized API errors hiding internal stack traces, and a frontend error boundary with smart GET retries.
-- **Accessibility & polish:** Dark/light theme with no flash on load, reduced-motion support, keyboard shortcuts and focus traps, accessible dropdown fallbacks, pause-on-hover toasts, and mobile input zoom prevention.
-- **Testing:** 56 automated tests across 13 suites—27 backend integration tests against real MongoDB and 29 frontend/mailer tests—plus ESLint on both apps.
+**Security**
+- Passwords hashed with scrypt. Old bcrypt hashes upgrade on login.
+- Unknown emails still run a dummy hash check, so login timing doesn't leak who exists.
+- JWT lives in an HttpOnly cookie. Nothing sensitive in localStorage.
+- Password changes and resets revoke every active session through a token version.
+- Strict CORS, layered CSRF checks, Helmet headers, JSON-only bodies and a 256 KB body cap.
+- Three-tier rate limiting, 15 login attempts per 15 minutes per IP and email.
+- Zod strips unknown fields, so mass assignment doesn't work.
+- Search input is regex-escaped. CSV exports guard against formula injection.
+
+**Data and tenancy**
+- Every record is locked to its workspace. Cross-workspace access is tested.
+- Private tasks are invisible to other Members.
+- Uploads are checked by extension, MIME type and real file signature. 5 MB per file, 250 MB per workspace.
+- MongoDB transactions where the database supports them, with a local fallback.
+
+**Performance**
+- Optional Redis cache with an in-memory fallback.
+- Dashboards and reports run as single aggregation queries.
+- Lazy-loaded pages, split vendor bundles, gzip compression.
+
+**Reliability**
+- Environment variables validated at boot. Missing ones fail fast.
+- Health check answers immediately and reports degraded until the database connects.
+- Request IDs, structured logs without query strings, and clean error responses with no stack traces.
+- Graceful shutdown and keep-alive tuned for Render.
+
+**Accessibility and quality**
+- Focus traps, keyboard navigation, reduced-motion support.
+- 56 automated tests: 27 backend integration tests on a real MongoDB, 29 frontend tests.
 
 ---
 
@@ -113,150 +196,88 @@ Animated walkthrough GIFs and mobile capture are stored in `docs/screenshots/`.
 
 ```mermaid
 flowchart LR
-    User["React 19 SPA"] --> Vercel["Vercel (Edge Proxy + Static)"]
-    Vercel -->|API routes| API["Express API on Render"]
-    Vercel -->|Credential emails| Mail["Vercel Serverless Mailers"]
-    API -->|HTTPS reset relay| Mail
-    Mail --> SMTP["SMTP Provider"]
+    User["React SPA"] --> Vercel["Vercel (static + proxy)"]
+    Vercel -->|/api| API["Express API on Render"]
+    Vercel --> Mail["Serverless mailers"]
+    API -->|HTTPS relay| Mail
+    Mail --> SMTP["SMTP"]
     API --> Mongo[("MongoDB Atlas + GridFS")]
-    API -.-> Redis[("Redis (optional)")]
-    API -.-> S3[("S3 / R2 (optional)")]
+    API -.-> Redis[("Redis, optional")]
+    API -.-> S3[("S3 / R2, optional")]
 ```
+
+The frontend and API share one domain through the Vercel proxy, so session cookies stay first-party.
+
+The backend is layered: routes, then validators, then controllers, then services, then models. Permissions and tenant checks sit in middleware before any controller runs.
 
 ```text
 ProjectFlow/
-├── backend/
-│   ├── scripts/      # seed, bootstrap-admin, index sync
-│   ├── src/
-│   │   ├── config/   # env validation, DB connection/transactions, logger
-│   │   ├── constants/# roles, permissions, enums
-│   │   ├── middleware/# auth, workspace, RBAC, CSRF, rate limits, uploads, errors
-│   │   ├── models/   # 13 Mongoose models
-│   │   ├── validators/# Zod request schemas
-│   │   ├── services/ # business logic, storage, cache, mail, reports
-│   │   ├── controllers/
-│   │   ├── routes/   # 74 REST endpoints across 14 routers + health check
-│   │   └── utils/    # scrypt hashing, magic-byte checks, regex escaping
-│   └── tests/        # 9 integration test suites (27 tests)
-├── frontend/
-│   ├── api/          # Vercel serverless mail functions
-│   ├── scripts/      # pre-build deploy config check
-│   └── src/
-│       ├── app/      # lazy routing + auth, workspace, and theme providers
-│       ├── components/# reusable accessible UI primitives
-│       ├── features/ # 4 role dashboards, Kanban board, modals, drawer
-│       ├── layouts/  # sidebar shell, switcher, shortcuts, auth layout
-│       ├── lib/      # API client, permissions, CSV export, formatters
-│       ├── pages/    # 20 pages + 403/404 screens
-│       └── tests/    # 4 test suites (29 tests)
-├── DEPLOYMENT_GUIDE.md
-├── PRESENTATION_SCRIPT.md
+├── backend/    routes, controllers, services, models, middleware, tests
+├── frontend/   React app, role dashboards, Kanban, serverless mailers
+├── docs/       screenshots
 └── render.yaml
 ```
 
-Vercel proxies API traffic to Render on the same domain, keeping session cookies first-party without cross-site headaches. Attachments store in MongoDB GridFS by default on production (or S3/R2 when configured), with local disk restricted to development.
+**Two design choices worth knowing about:**
+
+- Render's free tier blocks SMTP. So the API sends reset emails as an authenticated HTTPS call to a Vercel function, which does the actual sending.
+- No WebSockets. Queries refresh through TanStack Query invalidation, which keeps the hosting stateless and free.
 
 ---
 
-## Setup & Installation
+## Setup
 
-**Prerequisites:** Node.js 20+ (22 LTS recommended) and local MongoDB or a MongoDB Atlas URI.  
-*(Windows PowerShell users: use `npm.cmd` if scripts are blocked.)*
+You need Node.js 20 or newer and a MongoDB (local or Atlas).
 
 ```bash
 git clone https://github.com/<your-username>/<your-repo>.git
 cd ProjectFlow
-
 cd backend && npm install
 cd ../frontend && npm install
 ```
 
-Copy the environment templates:
-
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-
-Minimum `backend/.env` for local development:
+Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`. The backend needs at least these:
 
 ```env
-PORT=4000
-NODE_ENV=development
 MONGO_URI=mongodb://127.0.0.1:27017/projectflow
-MONGO_URI_TEST=mongodb://127.0.0.1:27017/projectflow_test
-JWT_SECRET=replace_with_at_least_32_random_characters
+JWT_SECRET=<32+ random characters>
 CORS_ORIGIN=http://localhost:5173
 APP_URL=http://localhost:5173
-TRUST_PROXY=0
-STORAGE_DRIVER=local
-
-# Needed only if you run npm run seed:
-SEED_WORKSPACE_NAME=ProjectFlow
-SEED_WORKSPACE_SLUG=projectflow
-SEED_DEFAULT_PASSWORD=Password123
-SEED_ADMIN_EMAIL=admin@projectflow.dev
-SEED_PM_EMAIL=pm@projectflow.dev
-SEED_LEAD_EMAIL=lead@projectflow.dev
-SEED_DEV_EMAIL=dev@projectflow.dev
-SEED_QA_EMAIL=qa@projectflow.dev
 ```
 
-`frontend/.env` works with defaults locally (`VITE_API_TARGET=http://localhost:4000`). Add SMTP keys and a shared mail webhook secret only if you want real emails sent during local dev; otherwise the app runs cleanly in preview mode and gives you copyable credentials in the UI.
+SMTP is optional locally. Without it, the app shows copyable credentials in the UI instead of sending email.
+
+## Run
+
+```bash
+cd backend && npm run seed     # optional demo data
+cd backend && npm run dev      # terminal 1
+cd frontend && npm run dev     # terminal 2
+```
+
+Open http://localhost:5173. If you skipped seeding, enable setup in `backend/.env` and visit `/setup` to create the first Admin.
+
+Run the checks with `npm run lint && npm test` in each folder.
 
 ---
 
-## Running the App
+## AI development with Code0
 
-**1. Seed demo data (optional, safe to re-run):**
+I used **Code0 by Frigga** for self-contained features, not for the whole codebase. I gave it tight scopes tied to our security and tenancy rules, read every diff, and checked the result with ESLint and Vitest before keeping anything.
 
-```bash
-cd backend
-npm run seed
-```
+**Where it helped:**
 
-Creates 5 demo users (Admin, PM, Team Lead, Dev, QA), 2 teams, 2 projects, 3 milestones, 8 tasks, comments, announcements, and activity history.
+1. **Forgot and reset password.** Hashed expiring reset tokens, identical responses whether or not the email exists, session revocation after reset, and the HTTPS relay that gets email out from Render.
+2. **Employee credential mailer.** Moved credential emails into a Vercel function with CSRF, origin, body size and live Admin checks. Paired it with the locked one-time credentials modal.
+3. **Workspace switching.** The switcher and onboarding flow so employees move between workspaces without leaking state, and Admins get live slug previews and workforce sync.
 
-**2. Start both servers:**
-
-```bash
-# Terminal 1
-cd backend
-npm run dev
-
-# Terminal 2
-cd frontend
-npm run dev
-```
-
-Visit `http://localhost:5173`. If you skipped seeding, enable initial setup in `backend/.env` and open `/setup` to create the first Admin.
-
-**3. Run checks & production build:**
-
-```bash
-cd backend && npm run lint && npm test
-cd frontend && npm run lint && npm test && npm run build
-```
-
-For production deployments (Atlas + Render + Vercel), follow [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md), run `npm run db:indexes` after schema updates, and point a daily cron job at the internal deadline endpoint with your cron secret.
+Each of these has tests, so the speed didn't cost verification.
 
 ---
 
-## AI Development Experience (Code0 by Frigga)
+## Known limitations
 
-I used **Code0 by Frigga** as a focused coding partner for self-contained features instead of handing over the entire codebase at once. I scoped each task around our security and multi-tenant rules, reviewed every diff manually, and verified the changes with ESLint and Vitest.
-
-**Specific tasks built with Code0:**
-
-1. **Forgot & Reset Password flow** — Expiring hashed reset links, non-enumerating responses, session revocation after reset, and an authenticated HTTPS webhook relay to Vercel so emails work on Render Free.
-2. **Employee Credential Mail Sender** — Moved Nodemailer credential delivery into a Vercel serverless function protected by CSRF, origin, body-size, and live Admin permission checks, paired with a locked one-time copy modal fallback.
-3. **Employee Workspace Switching** — Built the multi-tenant workspace switcher and onboarding access flow so employees jump cleanly between assigned workspaces without leaking state, while Admins get live slug previews and automatic workforce sync.
-
----
-
-## Honest Limitations
-
-- No WebSockets — data refreshes through smart query invalidation instead of live sockets to keep free-tier hosting stateless.
-- No charting library — dashboards use pure CSS bars so bundles stay light and PDF prints stay crisp.
-- A few small hardening items remain on the backlog: fixing one relative import in the CLI bootstrap script, adding query validation to four list endpoints, blocking password reuse on change/reset, generic key redaction in logs, and magic-byte/quota re-checks on direct S3 confirms.
-- Demo quick-fill buttons on the login page are enabled for evaluation and should be switched off before public launch.
+- No live updates. Data refreshes after actions, not through sockets.
+- No chart library. Dashboards use plain CSS bars to keep the bundle small and PDFs sharp.
+- A few small hardening items are still open: blocking password reuse, query validation on four list endpoints, key redaction in logs, and quota re-checks on direct S3 uploads.
+- The login quick-fill buttons are for evaluation and get switched off before any public launch.
