@@ -36,26 +36,34 @@ Four distinct portals—each with its own dashboard, sidebar, and API scope:
 
 ## Screenshots & Demo
 
-Create a `docs/screenshots/` folder, save each capture with the filename below, and uncomment the image line right underneath it.
+Replace the placeholder PNGs inside `docs/screenshots/` using the same filenames and push to GitHub — the images below update automatically.
 
-- **Login & Theme** — `docs/screenshots/01-login.png` (clean login view)
-  <!-- ![Login](docs/screenshots/01-login.png) -->
-- **Admin Dashboard** — `docs/screenshots/02-admin-dashboard.png` (KPIs, 7-stage lifecycle bar, project health)
-  <!-- ![Admin Dashboard](docs/screenshots/02-admin-dashboard.png) -->
-- **Kanban Board** — `docs/screenshots/03-kanban-board.png` (project PF with task cards and jump strip)
-  <!-- ![Kanban Board](docs/screenshots/03-kanban-board.png) -->
-- **Task Drawer** — `docs/screenshots/04-task-drawer.png` (PF-2 review gate, subtask, comments)
-  <!-- ![Task Drawer](docs/screenshots/04-task-drawer.png) -->
-- **Credentials Modal** — `docs/screenshots/05-credentials-modal.png` (locked one-time temp password dialog)
-  <!-- ![Credentials Modal](docs/screenshots/05-credentials-modal.png) -->
-- **Review Queue** — `docs/screenshots/06-review-queue.png` (Team Lead approving/rejecting work)
-  <!-- ![Review Queue](docs/screenshots/06-review-queue.png) -->
-- **Reports** — `docs/screenshots/07-reports.png` (report table with Print/PDF and CSV export)
-  <!-- ![Reports](docs/screenshots/07-reports.png) -->
-- **Member Dark Mode** — `docs/screenshots/08-member-dark.png` (Due Today focus + trimmed sidebar)
-  <!-- ![Member Dark Mode](docs/screenshots/08-member-dark.png) -->
-- **Mobile View** — `docs/screenshots/09-mobile.png` (390×844 board switcher or slide-out menu)
-  <!-- ![Mobile View](docs/screenshots/09-mobile.png) -->
+### Login & Theme
+![Login](docs/screenshots/01-login.png)
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/02-admin-dashboard.png)
+
+### Kanban Board
+![Kanban Board](docs/screenshots/03-kanban-board.png)
+
+### Task Drawer
+![Task Drawer](docs/screenshots/04-task-drawer.png)
+
+### One-Time Credentials Modal
+![Credentials Modal](docs/screenshots/05-credentials-modal.png)
+
+### Team Lead Review Queue
+![Review Queue](docs/screenshots/06-review-queue.png)
+
+### Reports & Analytics
+![Reports](docs/screenshots/07-reports.png)
+
+### Member Dashboard (Dark Mode)
+![Member Dark Mode](docs/screenshots/08-member-dark.png)
+
+### Mobile View
+<img src="docs/screenshots/09-mobile.png" alt="Mobile View" width="320" />
 
 ---
 
