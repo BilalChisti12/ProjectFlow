@@ -4,9 +4,9 @@ A multi-tenant project management app built on the MERN stack.
 
 Most Kanban demos let anyone drag any card anywhere. Real teams don't work like that. ProjectFlow splits work across four roles—**Admin, Project Manager, Team Lead, and Team Member**—with strict backend permissions, private-task isolation, a real review gate, and an immutable audit log.
 
-- **Live App:** `[ADD_VERCEL_URL]`
-- **Demo Video:** `[ADD_VIDEO_LINK]`
-- **Setup & Deploy Guide:** [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
+- **Live App:** `https://projectflow-nine-tau.vercel.app`
+<!-- - **Demo Video:** `[ADD_VIDEO_LINK]` -->
+<!-- - **Setup & Deploy Guide:** [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) -->
 
 ---
 
