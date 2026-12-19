@@ -5,7 +5,7 @@ A multi-tenant project management app where the **backend** decides who can do w
 Most Kanban demos let anyone drag any card anywhere. ProjectFlow doesn't. It has four role portals, a real review gate before work is marked done, private tasks, and an audit log. Built end to end on the MERN stack.
 
 **Live app:** https://projectflow-nine-tau.vercel.app
-**Demo video:** `[ADD_VIDEO_LINK]`
+<!-- **Demo video:** `[ADD_VIDEO_LINK]` -->
 
 ---
 
